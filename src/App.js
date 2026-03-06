@@ -287,9 +287,9 @@ const Nav = ({ page, onNavigate, darkMode, setDarkMode, candUser, onCandLogout }
       backdropFilter: "blur(12px)", borderBottom: `1px solid ${t.border}`, padding: "10px 14px",
       display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
       <button onClick={() => onNavigate("home")} style={{ background: "none", display: "flex", alignItems: "center", gap: 10 }}>
-        <img src="/logo.png" alt="Royal Prince Agency" 
-          style={{ width: 34, height: 34, borderRadius: 8, objectFit: "cover" }} />
-        <span className="serif hide-mobile" style={{ fontSize: 18, color: t.text }}>Royal Prince Agency</span>
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: `linear-gradient(135deg,${t.gold},${t.goldDark})`,
+          display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🌍</div>
+        <span className="serif hide-mobile" style={{ fontSize: 18, color: t.text }}>Gulf Opportunities</span>
       </button>
 
       {/* Desktop nav */}
@@ -494,10 +494,10 @@ const LandingPage = ({ onNavigate }) => {
 
 // ─── WhatsApp Contact Picker ──────────────────────────────────────────────────
 const WHATSAPP_NUMBERS = [
-  { label: "Agent 1", number: "254726347684" },
-  { label: "Agent 2", number: "254706428762" },
-  { label: "Agent 3", number: "254705665144" },
-  { label: "Agent 4", number: "254726345685" },
+  { label: "Royal Prince 1", number: "254726347684" },
+  { label: "Royal Prince 2", number: "254706428762" },
+  { label: "Royal Prince 3", number: "254705665144" },
+  { label: "Royal Prince 4", number: "254726345685" },
 ];
 
 const WhatsAppPicker = ({ job }) => {
