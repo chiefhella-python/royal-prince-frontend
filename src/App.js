@@ -451,7 +451,7 @@ const LandingPage = ({ onNavigate }) => {
         <div style={{ position: "relative", maxWidth: 700, margin: "0 auto" }} className="fadeUp">
           <div style={{ display: "inline-block", padding: "5px 18px", borderRadius: 30, border: `1px solid ${t.gold}44`,
             background: t.gold + "11", marginBottom: 18 }}>
-            <span style={{ fontSize: 12, color: t.gold, letterSpacing: "0.12em", fontWeight: 500 }}>🌟 GULF OPPORTUNITIES RECRUITMENT AGENCY</span>
+            <span style={{ fontSize: 12, color: t.gold, letterSpacing: "0.12em", fontWeight: 500 }}>🌟 ROYAL PRINCE AGENCY LIMITED</span>
           </div>
           <h1 className="serif" style={{ fontSize: "clamp(32px,6vw,60px)", lineHeight: 1.1, marginBottom: 18, color: t.text }}>
             Your Gateway to the{" "}
@@ -506,7 +506,7 @@ const LandingPage = ({ onNavigate }) => {
 
       {/* Footer */}
       <div style={{ borderTop: `1px solid ${t.border}`, padding: 20, textAlign: "center", color: t.muted, fontSize: 12 }}>
-        <p>© 2026 Gulf Opportunities Recruitment Agency. All rights reserved.</p>
+        <p>© 2026 Royal Prince Agency Limited. All rights reserved.</p>
         <p style={{ marginTop: 8 }}>
           <button onClick={() => onNavigate("admin")} style={{ background: "none", color: t.muted, fontSize: 11, textDecoration: "underline" }}>Admin Portal</button>
         </p>
@@ -2953,42 +2953,114 @@ const AdminPanel = ({ onLogout }) => {
     { id: "medicals", label: "🏥 Medicals" },
   ];
 
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
   return (
     <div style={{ display: "flex", minHeight: "100vh" }}>
       {/* Sidebar */}
-      <div style={{ width: 200, background: t.card, borderRight: `1px solid ${t.border}`,
-        padding: 20, flexShrink: 0, display: "flex", flexDirection: "column" }} className="hide-mobile hide-tablet">
-        <div className="serif" style={{ fontSize: 16, color: t.gold, marginBottom: 28 }}>Gulf Jobs Admin</div>
+      <div style={{ 
+        width: sidebarOpen ? 200 : 52, background: t.card, borderRight: `1px solid ${t.border}`,
+        padding: sidebarOpen ? 20 : "20px 8px", flexShrink: 0, display: "flex", flexDirection: "column",
+        transition: "width 0.25s ease, padding 0.25s ease", overflow: "hidden", position: "relative"
+      }} className="hide-mobile hide-tablet">
+        
+        {/* Toggle arrow */}
+        <button onClick={() => setSidebarOpen(o => !o)} style={{
+          position: "absolute", top: 16, right: -12, width: 24, height: 24,
+          borderRadius: "50%", background: t.gold, border: `2px solid ${t.bg}`,
+          color: "#fff", fontSize: 11, display: "flex", alignItems: "center",
+          justifyContent: "center", zIndex: 10, cursor: "pointer", flexShrink: 0,
+          boxShadow: `0 2px 8px ${t.gold}44` }}>
+          {sidebarOpen ? "◀" : "▶"}
+        </button>
+
+        {sidebarOpen ? (
+          <div className="serif" style={{ fontSize: 16, color: t.gold, marginBottom: 28, whiteSpace: "nowrap" }}>
+            Royal Prince Admin
+          </div>
+        ) : (
+          <div style={{ fontSize: 18, marginBottom: 28, textAlign: "center" }}>👑</div>
+        )}
+
         {tabs.map(tb => (
           <button key={tb.id} onClick={() => setTab(tb.id)} style={{
             background: tab === tb.id ? t.gold + "18" : "none",
-            color: tab === tb.id ? t.gold : t.muted, padding: "10px 12px", borderRadius: 8,
-            fontSize: 13, fontWeight: tab === tb.id ? 600 : 400, textAlign: "left",
-            border: tab === tb.id ? `1px solid ${t.gold}33` : "1px solid transparent", marginBottom: 4 }}>
-            {tb.label}
+            color: tab === tb.id ? t.gold : t.muted,
+            padding: sidebarOpen ? "10px 12px" : "10px 0",
+            borderRadius: 8, fontSize: sidebarOpen ? 13 : 18,
+            fontWeight: tab === tb.id ? 600 : 400,
+            textAlign: sidebarOpen ? "left" : "center",
+            border: tab === tb.id ? `1px solid ${t.gold}33` : "1px solid transparent",
+            marginBottom: 4, whiteSpace: "nowrap", overflow: "hidden",
+            display: "flex", alignItems: "center", gap: sidebarOpen ? 8 : 0,
+            justifyContent: sidebarOpen ? "flex-start" : "center" }}>
+            <span>{tb.label.split(" ")[0]}</span>
+            {sidebarOpen && <span>{tb.label.split(" ").slice(1).join(" ")}</span>}
           </button>
         ))}
         <div style={{ flex: 1 }} />
-        <Btn variant="ghost" small onClick={() => { clearToken(); onLogout(); }} style={{ color: t.muted, textAlign: "left" }}>← Logout</Btn>
+        <button onClick={() => { clearToken(); onLogout(); }} style={{
+          background: "none", color: t.muted, padding: sidebarOpen ? "10px 12px" : "10px 0",
+          borderRadius: 8, fontSize: sidebarOpen ? 13 : 18, textAlign: sidebarOpen ? "left" : "center",
+          display: "flex", alignItems: "center", gap: sidebarOpen ? 8 : 0,
+          justifyContent: sidebarOpen ? "flex-start" : "center", border: "none", cursor: "pointer" }}>
+          <span>🚪</span>
+          {sidebarOpen && <span>Logout</span>}
+        </button>
       </div>
 
-      {/* Mobile tab bar */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", position: "sticky", top: 0,
-        background: t.card, borderBottom: `1px solid ${t.border}`, zIndex: 100, padding: "4px 6px", gap: 3 }}
-        className="hide-desktop">
-        {tabs.map(tb => (
-          <button key={tb.id} onClick={() => setTab(tb.id)}
-            style={{ background: tab === tb.id ? t.gold + "18" : "none",
-              color: tab === tb.id ? t.gold : t.muted,
-              fontSize: 10, padding: "8px 4px",
-              borderRadius: 8, border: tab === tb.id ? `1px solid ${t.gold}44` : "1px solid transparent",
-              fontWeight: tab === tb.id ? 600 : 400,
-              display: "flex", flexDirection: "column", alignItems: "center", gap: 2,
-              lineHeight: 1.2, textAlign: "center" }}>
-            <span style={{ fontSize: 16 }}>{tb.label.split(" ")[0]}</span>
-            <span style={{ fontSize: 9 }}>{tb.label.split(" ").slice(1).join(" ")}</span>
+      {/* Mobile sidebar drawer */}
+      <div className="hide-desktop" style={{ position: "relative" }}>
+        {/* Toggle button — always visible */}
+        <button onClick={() => setSidebarOpen(o => !o)} style={{
+          position: "fixed", top: 12, left: 12, zIndex: 500,
+          width: 38, height: 38, borderRadius: 10,
+          background: `linear-gradient(135deg,${t.gold},${t.goldDark})`,
+          color: "#fff", fontSize: 16, border: "none", cursor: "pointer",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          boxShadow: `0 4px 16px ${t.gold}44` }}>
+          {sidebarOpen ? "✕" : "☰"}
+        </button>
+
+        {/* Backdrop */}
+        {sidebarOpen && (
+          <div onClick={() => setSidebarOpen(false)}
+            style={{ position: "fixed", inset: 0, background: "#00000088", zIndex: 400 }} />
+        )}
+
+        {/* Drawer */}
+        <div style={{
+          position: "fixed", top: 0, left: 0, bottom: 0, zIndex: 450,
+          width: 220, background: t.card, borderRight: `1px solid ${t.border}`,
+          padding: "60px 12px 20px", display: "flex", flexDirection: "column", gap: 4,
+          transform: sidebarOpen ? "translateX(0)" : "translateX(-100%)",
+          transition: "transform 0.25s ease",
+          boxShadow: sidebarOpen ? "4px 0 24px #00000044" : "none" }}>
+          <div className="serif" style={{ fontSize: 15, color: t.gold, marginBottom: 16, paddingLeft: 8 }}>
+            Royal Prince Admin
+          </div>
+          {tabs.map(tb => (
+            <button key={tb.id} onClick={() => { setTab(tb.id); setSidebarOpen(false); }}
+              style={{
+                background: tab === tb.id ? t.gold + "18" : "none",
+                color: tab === tb.id ? t.gold : t.muted,
+                padding: "12px 14px", borderRadius: 10, fontSize: 14,
+                fontWeight: tab === tb.id ? 600 : 400, textAlign: "left",
+                border: tab === tb.id ? `1px solid ${t.gold}33` : "1px solid transparent",
+                display: "flex", alignItems: "center", gap: 10 }}>
+              <span style={{ fontSize: 18 }}>{tb.label.split(" ")[0]}</span>
+              <span>{tb.label.split(" ").slice(1).join(" ")}</span>
+            </button>
+          ))}
+          <div style={{ flex: 1 }} />
+          <button onClick={() => { clearToken(); onLogout(); }}
+            style={{ background: "none", color: t.muted, padding: "12px 14px", borderRadius: 10,
+              fontSize: 14, textAlign: "left", border: "none", cursor: "pointer",
+              display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ fontSize: 18 }}>🚪</span>
+            <span>Logout</span>
           </button>
-        ))}
+        </div>
       </div>
 
       {/* Content */}
