@@ -287,8 +287,11 @@ const Nav = ({ page, onNavigate, darkMode, setDarkMode, candUser, onCandLogout }
       backdropFilter: "blur(12px)", borderBottom: `1px solid ${t.border}`, padding: "10px 14px",
       display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
       <button onClick={() => onNavigate("home")} style={{ background: "none", display: "flex", alignItems: "center", gap: 10 }}>
-        <img src="/logo.png" alt="Royal Prince Agency" 
-          style={{ width: 34, height: 34, borderRadius: 8, objectFit: "cover" }} />
+        <img src="/logo.png" alt="Royal Prince Agency"
+          style={{ width: 34, height: 34, borderRadius: 8, objectFit: "cover" }}
+          onError={e => { e.target.style.display = "none"; e.target.nextSibling.style.display = "flex"; }} />
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: `linear-gradient(135deg,${t.gold},${t.goldDark})`,
+          display: "none", alignItems: "center", justifyContent: "center", fontSize: 18 }}>👑</div>
         <span className="serif hide-mobile" style={{ fontSize: 18, color: t.text }}>Royal Prince Agency</span>
       </button>
 
@@ -327,8 +330,10 @@ const Nav = ({ page, onNavigate, darkMode, setDarkMode, candUser, onCandLogout }
       {menuOpen && (
         <div style={{ position: "absolute", top: "100%", left: 0, right: 0, background: t.card,
           borderBottom: `1px solid ${t.border}`, padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
-         {[["Track Application", "track"], ["Lost Reference?", "resend-ref"],
+          {[["Track Application", "track"], ["Lost Reference?", "resend-ref"],
+            ["Agent Portal", "agent-login"], ["Medical Portal", "medical-login"],
             ["Apply Now", "apply"],
+            candUser ? null : ["Candidate Login", "cand-login"]
           ].filter(Boolean).map(([label, pg]) => (
             <button key={pg} onClick={() => { onNavigate(pg); setMenuOpen(false); }}
               style={{ background: "none", color: t.text, fontSize: 15, padding: "10px 0", borderBottom: `1px solid ${t.border}`, textAlign: "left" }}>
@@ -428,7 +433,7 @@ const LandingPage = ({ onNavigate }) => {
         <div style={{ position: "relative", maxWidth: 700, margin: "0 auto" }} className="fadeUp">
           <div style={{ display: "inline-block", padding: "5px 18px", borderRadius: 30, border: `1px solid ${t.gold}44`,
             background: t.gold + "11", marginBottom: 18 }}>
-            <span style={{ fontSize: 12, color: t.gold, letterSpacing: "0.12em", fontWeight: 500 }}>🌟ROYAL PRINCE AGENCY LIMITED</span>
+            <span style={{ fontSize: 12, color: t.gold, letterSpacing: "0.12em", fontWeight: 500 }}>🌟 GULF OPPORTUNITIES RECRUITMENT AGENCY</span>
           </div>
           <h1 className="serif" style={{ fontSize: "clamp(32px,6vw,60px)", lineHeight: 1.1, marginBottom: 18, color: t.text }}>
             Your Gateway to the{" "}
@@ -483,7 +488,7 @@ const LandingPage = ({ onNavigate }) => {
 
       {/* Footer */}
       <div style={{ borderTop: `1px solid ${t.border}`, padding: 20, textAlign: "center", color: t.muted, fontSize: 12 }}>
-        <p>© 2026Royal Prince Agency Limited. All rights reserved.</p>
+        <p>© 2026 Gulf Opportunities Recruitment Agency. All rights reserved.</p>
         <p style={{ marginTop: 8 }}>
           <button onClick={() => onNavigate("admin")} style={{ background: "none", color: t.muted, fontSize: 11, textDecoration: "underline" }}>Admin Portal</button>
         </p>
@@ -1886,6 +1891,148 @@ const BulkEmailPanel = ({ candidates, jobs, onRefresh }) => {
 };
 
 
+
+// ─── Bulk SMS Panel ───────────────────────────────────────────────────────────
+const BulkSMSPanel = ({ candidates, jobs }) => {
+  const t = window._gulfTheme || darkTheme;
+  const [filterStatus, setFilterStatus] = useState("all");
+  const [filterJob, setFilterJob] = useState("all");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [selected, setSelected] = useState([]);
+
+  const filtered = candidates.filter(c =>
+    (filterStatus === "all" || c.status === filterStatus) &&
+    (filterJob === "all" || c.job_id === filterJob) &&
+    c.phone
+  );
+
+  useEffect(() => { setSelected(filtered.map(c => c.id)); }, [filterStatus, filterJob, candidates.length]);
+
+  const toggleSelect = (id) => setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
+  const toggleAll = () => setSelected(selected.length === filtered.length ? [] : filtered.map(c => c.id));
+
+  const selectedCandidates = candidates.filter(c => selected.includes(c.id) && c.phone);
+
+  const templates = [
+    { label: "Interview Invite", body: "Hello [NAME], you are invited for an interview. Please contact Royal Prince Agency for details. Ref: [REF]" },
+    { label: "Shortlisted", body: "Congratulations [NAME]! You have been shortlisted for [JOB]. Royal Prince Agency will contact you shortly. Ref: [REF]" },
+    { label: "Docs Required", body: "Hello [NAME], please submit your documents to proceed with your application at Royal Prince Agency. Ref: [REF]" },
+    { label: "Status Update", body: "Hello [NAME], your application at Royal Prince Agency has been updated. Please log in to check your status. Ref: [REF]" },
+  ];
+
+  const sendViaWhatsApp = () => {
+    if (!message.trim()) { alert("Please write a message first."); return; }
+    if (selectedCandidates.length === 0) { alert("No candidates selected."); return; }
+    setSending(true);
+    // Open WhatsApp for each candidate one by one
+    selectedCandidates.forEach((c, i) => {
+      const personalised = message
+        .replace(/\[NAME\]/g, c.full_name?.split(" ")[0] || c.full_name)
+        .replace(/\[REF\]/g, c.ref_number)
+        .replace(/\[JOB\]/g, c.job_title);
+      setTimeout(() => {
+        window.open(`https://wa.me/${c.phone?.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(personalised)}`, "_blank");
+      }, i * 500);
+    });
+    setSending(false);
+    setSent(true);
+    setTimeout(() => setSent(false), 4000);
+  };
+
+  const charCount = message.length;
+  const smsCount = Math.ceil(charCount / 160) || 1;
+
+  return (
+    <div>
+      <h2 className="serif" style={{ fontSize: 26, marginBottom: 6, color: t.text }}>📱 Bulk SMS</h2>
+      <p style={{ color: t.muted, fontSize: 13, marginBottom: 24 }}>Send WhatsApp messages to multiple candidates at once.</p>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 20, alignItems: "start" }} className="grid-1-mobile">
+        {/* Left: candidate selector */}
+        <div>
+          <Card style={{ padding: 16, marginBottom: 14 }}>
+            <div style={{ fontSize: 12, color: t.gold, fontWeight: 600, marginBottom: 10 }}>FILTER RECIPIENTS</div>
+            <Field label="Status">
+              <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
+                <option value="all">All Statuses</option>
+                {["pending","reviewing","shortlisted","placed","rejected"].map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </Field>
+            <Field label="Job">
+              <select value={filterJob} onChange={e => setFilterJob(e.target.value)}>
+                <option value="all">All Jobs</option>
+                {jobs.map(j => <option key={j.id} value={j.id}>{j.title} – {j.country}</option>)}
+              </select>
+            </Field>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+              <span style={{ fontSize: 12, color: t.muted }}>{selected.length} of {filtered.length} selected</span>
+              <button onClick={toggleAll} style={{ background: "none", color: t.gold, fontSize: 12, textDecoration: "underline" }}>
+                {selected.length === filtered.length ? "Deselect All" : "Select All"}
+              </button>
+            </div>
+            <div style={{ maxHeight: 260, overflowY: "auto", display: "grid", gap: 6 }}>
+              {filtered.map(c => (
+                <label key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px",
+                  borderRadius: 8, background: selected.includes(c.id) ? t.gold + "11" : t.bg,
+                  border: `1px solid ${selected.includes(c.id) ? t.gold + "44" : t.border}`, cursor: "pointer" }}>
+                  <input type="checkbox" checked={selected.includes(c.id)} onChange={() => toggleSelect(c.id)}
+                    style={{ width: "auto", accentColor: t.gold }} />
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: t.text }}>{c.full_name}</div>
+                    <div style={{ fontSize: 11, color: t.muted }}>📞 {c.phone} · {c.status}</div>
+                  </div>
+                </label>
+              ))}
+              {filtered.length === 0 && <p style={{ color: t.muted, fontSize: 12, padding: 10 }}>No candidates with phone numbers match filters.</p>}
+            </div>
+          </Card>
+        </div>
+
+        {/* Right: compose */}
+        <div>
+          <Card style={{ padding: 16 }}>
+            <div style={{ fontSize: 12, color: t.gold, fontWeight: 600, marginBottom: 10 }}>COMPOSE MESSAGE</div>
+            <div style={{ fontSize: 11, color: t.muted, marginBottom: 10 }}>Quick templates:</div>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 14 }}>
+              {templates.map(tpl => (
+                <button key={tpl.label} onClick={() => setMessage(tpl.body)}
+                  style={{ padding: "5px 10px", borderRadius: 6, background: t.border,
+                    color: t.muted, fontSize: 11, border: "none", cursor: "pointer" }}>
+                  {tpl.label}
+                </button>
+              ))}
+            </div>
+            <Field label="Message *">
+              <textarea rows={6} value={message} onChange={e => setMessage(e.target.value)}
+                placeholder="Write your message... Use [NAME], [REF], [JOB] for personalisation."
+                style={{ resize: "vertical" }} />
+            </Field>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: t.muted, marginBottom: 12 }}>
+              <span>💡 [NAME], [REF], [JOB] will be personalised per candidate</span>
+              <span>{charCount} chars · {smsCount} SMS</span>
+            </div>
+            {sent && (
+              <div style={{ padding: "10px 14px", borderRadius: 8, background: "#1A7A4A22",
+                border: "1px solid #4AE49A44", color: "#22C55E", fontSize: 13, marginBottom: 12, textAlign: "center" }}>
+                ✅ WhatsApp opened for {selectedCandidates.length} candidate(s)!
+              </div>
+            )}
+            <Btn full variant="whatsapp" onClick={sendViaWhatsApp} disabled={sending || selectedCandidates.length === 0}>
+              {sending ? "Opening WhatsApp..." : `💬 Send WhatsApp to ${selectedCandidates.length} Candidate(s)`}
+            </Btn>
+            <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 8, background: t.gold + "11",
+              border: `1px solid ${t.gold}22`, fontSize: 11, color: t.muted, lineHeight: 1.7 }}>
+              ℹ️ This opens WhatsApp for each candidate individually. Make sure pop-ups are allowed in your browser.
+            </div>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // ─── Agent Login ──────────────────────────────────────────────────────────────
 const AgentLogin = ({ onLogin, onBack }) => {
   const t = window._gulfTheme || darkTheme;
@@ -2948,6 +3095,7 @@ const AdminPanel = ({ onLogout }) => {
           <BulkEmailPanel candidates={candidates} jobs={jobs} onRefresh={refresh} />
         )}
 
+        {/* Bulk SMS Tab */}
         {tab === "bulksms" && (
           <BulkSMSPanel candidates={candidates} jobs={jobs} />
         )}
