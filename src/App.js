@@ -489,7 +489,7 @@ const LandingPage = ({ onNavigate }) => {
 
       {/* Footer */}
       <div style={{ borderTop: `1px solid ${t.border}`, padding: 20, textAlign: "center", color: t.muted, fontSize: 12 }}>
-        <p>© 2026 Gulf Opportunities Recruitment Agency. All rights reserved.</p>
+        <p>© 2026   Roya Prince Agency Limited. All rights reserved.</p>
         <p style={{ marginTop: 8 }}>
           <button onClick={() => onNavigate("admin")} style={{ background: "none", color: t.muted, fontSize: 11, textDecoration: "underline" }}>Admin Portal</button>
         </p>
