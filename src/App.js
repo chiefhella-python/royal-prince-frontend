@@ -3064,7 +3064,7 @@ const AdminPanel = ({ onLogout }) => {
       </div>
 
       {/* Content */}
-      <div style={{ flex: 1, padding: "clamp(14px, 3vw, 28px) clamp(12px, 3vw, 24px)", overflowY: "auto", maxWidth: "100%", paddingBottom: 80 }}>
+      <div style={{ flex: 1, padding: "clamp(14px, 3vw, 28px) clamp(12px, 3vw, 24px)", overflowY: "auto", maxWidth: "100%", paddingBottom: 80, paddingTop: "clamp(60px, 8vw, 28px)" }}>
 
         {/* Dashboard */}
         {tab === "dashboard" && (
