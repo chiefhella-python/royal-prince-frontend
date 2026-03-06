@@ -141,7 +141,13 @@ const makeStyles = (t) => `
     .stack-mobile { flex-direction: column !important; }
     .full-mobile { width: 100% !important; }
     .grid-1-mobile { grid-template-columns: 1fr !important; }
+    .grid-2-mobile { grid-template-columns: 1fr 1fr !important; }
+    .pad-mobile { padding: 16px !important; }
+    .text-sm-mobile { font-size: 13px !important; }
+    .no-margin-mobile { margin: 0 !important; }
+    input, select, textarea { font-size: 16px !important; }
   }
+  @media (min-width: 641px) { .hide-desktop { display: none !important; } }
 `;
 
 // ─── Shared UI ────────────────────────────────────────────────────────────────
@@ -220,7 +226,7 @@ const Modal = ({ open, onClose, title, children }) => {
     <div style={{ position: "fixed", inset: 0, background: "#000000CC", zIndex: 1000,
       display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
       onClick={onClose}>
-      <div style={{ background: t.card, border: `1px solid ${t.border}`, borderRadius: 20, padding: 28,
+      <div style={{ background: t.card, border: `1px solid ${t.border}`, borderRadius: 20, padding: "20px 16px",
         maxWidth: 640, width: "100%", maxHeight: "90vh", overflowY: "auto", animation: "fadeUp 0.3s ease" }}
         onClick={e => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
@@ -278,11 +284,12 @@ const Nav = ({ page, onNavigate, darkMode, setDarkMode, candUser, onCandLogout }
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div style={{ position: "sticky", top: 0, zIndex: 200, background: t.bg + "EE",
-      backdropFilter: "blur(12px)", borderBottom: `1px solid ${t.border}`, padding: "12px 20px",
+      backdropFilter: "blur(12px)", borderBottom: `1px solid ${t.border}`, padding: "10px 14px",
       display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
       <button onClick={() => onNavigate("home")} style={{ background: "none", display: "flex", alignItems: "center", gap: 10 }}>
-        <img src="/logo.png" alt="Royal Prince Agency" style={{ width: 40, height: 40, objectFit: "contain" }} />
-        <span className="serif hide-mobile" style={{ fontSize: 18, color: t.text }}>Gulf Opportunities</span>
+        <img src="/logo.png" alt="Royal Prince Agency" 
+          style={{ width: 34, height: 34, borderRadius: 8, objectFit: "cover" }} />
+        <span className="serif hide-mobile" style={{ fontSize: 18, color: t.text }}>Royal Prince Agency</span>
       </button>
 
       {/* Desktop nav */}
@@ -297,6 +304,7 @@ const Nav = ({ page, onNavigate, darkMode, setDarkMode, candUser, onCandLogout }
           : <Btn small variant="ghost" onClick={() => onNavigate("cand-login")} style={{ color: t.muted }}>Candidate Login</Btn>
         }
         <Btn small variant="outline" onClick={() => onNavigate("apply")}>Apply Now</Btn>
+        <PortalsPicker onNavigate={onNavigate} />
         <button onClick={() => setDarkMode(d => !d)}
           style={{ background: t.border, border: "none", borderRadius: 20, padding: "6px 12px", fontSize: 16, cursor: "pointer" }}>
           {darkMode ? "☀️" : "🌙"}
@@ -319,8 +327,8 @@ const Nav = ({ page, onNavigate, darkMode, setDarkMode, candUser, onCandLogout }
       {menuOpen && (
         <div style={{ position: "absolute", top: "100%", left: 0, right: 0, background: t.card,
           borderBottom: `1px solid ${t.border}`, padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
-          {[["Track Application", "track"], ["Apply Now", "apply"],
-            candUser ? null : ["Candidate Login", "cand-login"]
+         {[["Track Application", "track"], ["Lost Reference?", "resend-ref"],
+            ["Apply Now", "apply"],
           ].filter(Boolean).map(([label, pg]) => (
             <button key={pg} onClick={() => { onNavigate(pg); setMenuOpen(false); }}
               style={{ background: "none", color: t.text, fontSize: 15, padding: "10px 0", borderBottom: `1px solid ${t.border}`, textAlign: "left" }}>
@@ -335,6 +343,48 @@ const Nav = ({ page, onNavigate, darkMode, setDarkMode, candUser, onCandLogout }
   );
 };
 
+// ─── Portals Picker ───────────────────────────────────────────────────────────
+const PortalsPicker = ({ onNavigate }) => {
+  const t = window._gulfTheme || darkTheme;
+  const [open, setOpen] = useState(false);
+  const portals = [
+    { label: "👤 Candidate Portal", page: "cand-login", desc: "Track & manage your application" },
+    { label: "🤝 Agent Portal", page: "agent-login", desc: "Submit candidates on behalf of clients" },
+    { label: "🏥 Medical Portal", page: "medical-login", desc: "Upload medical results" },
+  ];
+  return (
+    <div style={{ position: "relative" }}>
+      <button onClick={() => setOpen(o => !o)}
+        style={{ padding: "6px 14px", borderRadius: 8, fontSize: 12, fontWeight: 600,
+          background: open ? t.gold + "22" : t.border, color: t.text,
+          border: `1px solid ${open ? t.gold : t.border}`, cursor: "pointer" }}>
+        🔲 Portals ▾
+      </button>
+      {open && (
+        <div style={{ position: "absolute", top: "110%", right: 0, zIndex: 300,
+          background: t.card, border: `1px solid ${t.border}`, borderRadius: 14,
+          padding: 10, minWidth: 230, boxShadow: "0 8px 32px #00000044" }} className="fadeUp">
+          <div style={{ fontSize: 11, color: t.muted, padding: "4px 10px 8px", fontWeight: 600, letterSpacing: "0.08em" }}>
+            SELECT A PORTAL
+          </div>
+          {portals.map(p => (
+            <button key={p.page} onClick={() => { onNavigate(p.page); setOpen(false); }}
+              style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "flex-start",
+                padding: "10px 12px", borderRadius: 8, background: "none", color: t.text,
+                fontSize: 13, fontWeight: 600, marginBottom: 4, textAlign: "left",
+                transition: "background 0.15s" }}
+              onMouseEnter={e => e.currentTarget.style.background = t.gold + "11"}
+              onMouseLeave={e => e.currentTarget.style.background = "none"}>
+              {p.label}
+              <span style={{ fontSize: 11, color: t.muted, fontWeight: 400, marginTop: 2 }}>{p.desc}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 // ─── Loading Screen ───────────────────────────────────────────────────────────
 const LoadingScreen = () => {
   const t = window._gulfTheme || darkTheme;
@@ -343,9 +393,9 @@ const LoadingScreen = () => {
       alignItems: "center", justifyContent: "center", zIndex: 9999, animation: "fadeUp 0.3s ease" }}>
       <div style={{ width: 64, height: 64, borderRadius: 16, background: `linear-gradient(135deg,${t.gold},${t.goldDark})`,
         display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, marginBottom: 20,
-        animation: "spin 2s linear infinite" }}><img src="/logo.png" alt="logo" style={{ width: 48, height: 48, objectFit: "contain" }} /></div>
-      <div className="serif" style={{ fontSize: 28, color: t.gold, marginBottom: 8 }}>Royal Prince Agency</div>
-      <div style={{ fontSize: 13, color: t.muted }}>Your Gateway to the Gulf...</div>
+        animation: "spin 2s linear infinite" }}>🌍</div>
+      <div className="serif" style={{ fontSize: 28, color: t.gold, marginBottom: 8 }}>Gulf Opportunities</div>
+      <div style={{ fontSize: 13, color: t.muted }}>Loading...</div>
     </div>
   );
 };
@@ -378,11 +428,11 @@ const LandingPage = ({ onNavigate }) => {
         <div style={{ position: "relative", maxWidth: 700, margin: "0 auto" }} className="fadeUp">
           <div style={{ display: "inline-block", padding: "5px 18px", borderRadius: 30, border: `1px solid ${t.gold}44`,
             background: t.gold + "11", marginBottom: 18 }}>
-            <span style={{ fontSize: 12, color: t.gold, letterSpacing: "0.12em", fontWeight: 500 }}>🌟 ROYAL PRINCE AGENCY LIMITED</span>
+            <span style={{ fontSize: 12, color: t.gold, letterSpacing: "0.12em", fontWeight: 500 }}>🌟ROYAL PRINCE AGENCY LIMITED</span>
           </div>
           <h1 className="serif" style={{ fontSize: "clamp(32px,6vw,60px)", lineHeight: 1.1, marginBottom: 18, color: t.text }}>
             Your Gateway to the{" "}
-            <span style={{ color: "#38BDF8" }}>Gulf Region</span>
+            <span style={{ background: `linear-gradient(135deg,${t.gold},${t.goldLight})`, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Gulf Region</span>
           </h1>
           <p style={{ color: t.muted, fontSize: 16, lineHeight: 1.7, marginBottom: 32 }}>
             Connecting talented professionals with premium employers across UAE, Saudi Arabia, Qatar, Kuwait, Bahrain & Oman.
@@ -398,8 +448,8 @@ const LandingPage = ({ onNavigate }) => {
       <div style={{ background: t.gold + "11", borderTop: `1px solid ${t.gold}22`, borderBottom: `1px solid ${t.gold}22`, padding: "14px 20px" }}>
         <div style={{ maxWidth: 900, margin: "0 auto", display: "flex", justifyContent: "space-around", flexWrap: "wrap", gap: 12 }}>
           {[["Active Jobs", jobs.length || "—"], ["Countries", countries.length || "6"], ["Placed", "500+"], ["Partners", "40+"]].map(([label, val]) => (
-            <div key={label} style={{ textAlign: "center" }}>
-              <div className="serif" style={{ fontSize: 26, color: t.gold, fontWeight: 700 }}>{val}</div>
+            <div key={label} style={{ textAlign: "center", minWidth: 60 }}>
+              <div className="serif" style={{ fontSize: "clamp(18px,4vw,26px)", color: t.gold, fontWeight: 700 }}>{val}</div>
               <div style={{ fontSize: 10, color: t.muted, letterSpacing: "0.08em" }}>{label.toUpperCase()}</div>
             </div>
           ))}
@@ -536,7 +586,7 @@ const JobCard = ({ job, onApply, delay = 0 }) => {
               </a>
             </div>
           </div>
-          <div style={{ textAlign: "right", minWidth: 100 }}>
+          <div style={{ textAlign: "right", minWidth: 100 }} className="hide-mobile">
             <div style={{ fontSize: 11, color: t.muted, marginBottom: 4 }}>Commission</div>
             <div style={{ fontSize: 18, fontWeight: 700, color: t.gold }}>{job.commission}</div>
           </div>
@@ -653,7 +703,7 @@ const ApplicationForm = ({ preselectedJob, onBack }) => {
       </div>
 
       {/* Action buttons */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }} className="grid-1-mobile">
         <Btn variant="outline" onClick={() => {
           navigator.clipboard.writeText(refNum);
           alert("Reference number copied! ✓");
@@ -1125,7 +1175,7 @@ const CandidateDashboard = ({ user, onLogout, onNavigate }) => {
         <div style={{ color: t.muted, fontSize: 13 }}>{data.company} · {data.country}</div>
 
         {/* Timeline */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: 24, gap: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: 24, gap: 0, overflowX: "auto", paddingBottom: 8 }}>
           {timeline.map((step, i) => {
             const done = statusOrder.indexOf(data.status) >= i;
             const active = statusOrder.indexOf(data.status) === i;
@@ -1756,7 +1806,7 @@ const BulkEmailPanel = ({ candidates, jobs, onRefresh }) => {
       <h2 className="serif" style={{ fontSize: 26, marginBottom: 6, color: t.text }}>📧 Bulk Email</h2>
       <p style={{ color: t.muted, fontSize: 13, marginBottom: 24 }}>Send emails to multiple candidates at once.</p>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 20, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 20, alignItems: "start" }} className="grid-1-mobile">
         {/* Left: candidate selector */}
         <div>
           <Card style={{ padding: 16, marginBottom: 14 }}>
@@ -1904,7 +1954,7 @@ const AgentDashboard = ({ user, onLogout }) => {
   }, [submitted]);
 
   const submit = async () => {
-    if (!form.job_id || !form.full_name) { setError("Job and name are required."); return; }
+    if (!form.job_id || !form.full_name || !form.phone) { setError("Job, name and phone are required."); return; }
     setSubmitting(true); setError("");
     try {
       const fd = new FormData();
@@ -1991,7 +2041,7 @@ const AgentDashboard = ({ user, onLogout }) => {
               </Field>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }} className="grid-1-mobile">
                 <Field label="Full Name *"><input value={form.full_name} onChange={e => set("full_name", e.target.value)} placeholder="Candidate full name" /></Field>
-                <Field label="Phone"><input value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="+254 7XX XXX XXX" /></Field>
+                <Field label="Phone *"><input value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="+254 7XX XXX XXX" /></Field>
                 <Field label="Email"><input type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="candidate@email.com" /></Field>
                 <Field label="Nationality"><input value={form.nationality} onChange={e => set("nationality", e.target.value)} placeholder="e.g. Kenyan" /></Field>
                 <Field label="Passport Number"><input value={form.passport_number} onChange={e => set("passport_number", e.target.value)} placeholder="A12345678" /></Field>
@@ -2621,52 +2671,8 @@ const MedicalsPanel = () => {
   );
 };
 
-// ─── Admin Settings ───────────────────────────────────────────────────────────
-const AdminSettings = () => {
-  const t = window._gulfTheme || darkTheme;
-  const [form, setForm] = useState({ current_password: "", new_password: "", confirm: "" });
-  const [msg, setMsg] = useState("");
-  const [err, setErr] = useState("");
-  const [saving, setSaving] = useState(false);
-  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
-
-  const save = async () => {
-    setMsg(""); setErr("");
-    if (!form.current_password || !form.new_password) { setErr("All fields are required."); return; }
-    if (form.new_password !== form.confirm) { setErr("Passwords do not match."); return; }
-    if (form.new_password.length < 6) { setErr("New password must be at least 6 characters."); return; }
-    setSaving(true);
-    try {
-      await req("PUT", "/auth/password", { currentPassword: form.current_password, newPassword: form.new_password });
-      setMsg("Password changed successfully!");
-      setForm({ current_password: "", new_password: "", confirm: "" });
-    } catch (e) { setErr(e.message); }
-    setSaving(false);
-  };
-
-  return (
-    <div style={{ maxWidth: 480 }}>
-      <h2 className="serif" style={{ fontSize: 26, marginBottom: 6, color: t.text }}>⚙️ Settings</h2>
-      <p style={{ color: t.muted, fontSize: 13, marginBottom: 24 }}>Manage your admin account.</p>
-      <Card>
-        <div style={{ fontSize: 13, color: t.gold, fontWeight: 600, marginBottom: 16, letterSpacing: "0.08em" }}>CHANGE PASSWORD</div>
-        <Field label="Current Password">
-          <input type="password" value={form.current_password} onChange={e => set("current_password", e.target.value)} placeholder="••••••••" />
-        </Field>
-        <Field label="New Password">
-          <input type="password" value={form.new_password} onChange={e => set("new_password", e.target.value)} placeholder="Min 6 characters" />
-        </Field>
-        <Field label="Confirm New Password">
-          <input type="password" value={form.confirm} onChange={e => set("confirm", e.target.value)} placeholder="Repeat new password" />
-        </Field>
-        {err && <div style={{ color: "#EF4444", fontSize: 13, marginBottom: 12 }}>{err}</div>}
-        {msg && <div style={{ color: "#22C55E", fontSize: 13, marginBottom: 12 }}>{msg}</div>}
-        <Btn onClick={save} disabled={saving}>{saving ? "Saving..." : "Change Password"}</Btn>
-      </Card>
-    </div>
-  );
-};
-const AdminLogin = ({ onLogin }) => {
+// ─── Admin Login ──────────────────────────────────────────────────────────────
+const AdminLogin = ({ onLogin, onBack }) => {
   const t = window._gulfTheme || darkTheme;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -2685,6 +2691,7 @@ const AdminLogin = ({ onLogin }) => {
 
   return (
     <div style={{ maxWidth: 400, margin: "100px auto", padding: 20 }}>
+      <button onClick={onBack} style={{ background: "none", color: t.muted, fontSize: 13, marginBottom: 20 }}>← Back to site</button>
       <div style={{ textAlign: "center", marginBottom: 28 }}>
         <div style={{ fontSize: 40, marginBottom: 10 }}>🔐</div>
         <h2 className="serif" style={{ fontSize: 28, color: t.gold }}>Admin Portal</h2>
@@ -2750,7 +2757,6 @@ const AdminPanel = ({ onLogout }) => {
     { id: "bulkemail", label: "📧 Bulk Email" },
     { id: "agents", label: "🤝 Agents" },
     { id: "medicals", label: "🏥 Medicals" },
-    { id: "settings", label: "⚙️ Settings" },
   ];
 
   return (
@@ -2773,18 +2779,22 @@ const AdminPanel = ({ onLogout }) => {
       </div>
 
       {/* Mobile tab bar */}
-      <div style={{ display: "none", position: "fixed", bottom: 0, left: 0, right: 0, background: t.card,
-        borderTop: `1px solid ${t.border}`, zIndex: 100, padding: "8px 0" }} className="show-mobile-flex">
+      <div style={{ display: "flex", position: "sticky", top: 0, left: 0, right: 0, background: t.card,
+        borderBottom: `1px solid ${t.border}`, zIndex: 100, overflowX: "auto", padding: "4px 8px", gap: 4 }}
+        className="hide-desktop">
         {tabs.map(tb => (
           <button key={tb.id} onClick={() => setTab(tb.id)}
-            style={{ flex: 1, background: "none", color: tab === tb.id ? t.gold : t.muted, fontSize: 11, padding: "6px 0" }}>
-            {tb.label.split(" ")[0]}<br />{tb.label.split(" ")[1]}
+            style={{ flexShrink: 0, background: tab === tb.id ? t.gold + "18" : "none",
+              color: tab === tb.id ? t.gold : t.muted, fontSize: 11, padding: "8px 10px",
+              borderRadius: 8, border: tab === tb.id ? `1px solid ${t.gold}44` : "1px solid transparent",
+              fontWeight: tab === tb.id ? 600 : 400, whiteSpace: "nowrap" }}>
+            {tb.label}
           </button>
         ))}
       </div>
 
       {/* Content */}
-      <div style={{ flex: 1, padding: "28px 24px", overflowY: "auto", maxWidth: "100%" }}>
+      <div style={{ flex: 1, padding: "28px 24px", overflowY: "auto", maxWidth: "100%", paddingBottom: 80 }}>
 
         {/* Dashboard */}
         {tab === "dashboard" && (
@@ -2942,9 +2952,6 @@ const AdminPanel = ({ onLogout }) => {
 
         {/* Medicals Tab */}
         {tab === "medicals" && <MedicalsPanel />}
-
-        {/* Settings Tab */}
-        {tab === "settings" && <AdminSettings />}
 
       </div>
 
@@ -3118,7 +3125,7 @@ export default function App() {
       {page === "admin" && (
         adminAuthed
           ? <AdminPanel onLogout={() => { setAdminAuthed(false); setAdminUser(null); clearToken(); navigate("home"); }} />
-          : <AdminLogin onLogin={(admin) => { setAdminAuthed(true); setAdminUser(admin); }} />
+          : <AdminLogin onLogin={(admin) => { setAdminAuthed(true); setAdminUser(admin); }} onBack={() => navigate('home')} />
       )}
     </>
   );
