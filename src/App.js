@@ -287,9 +287,9 @@ const Nav = ({ page, onNavigate, darkMode, setDarkMode, candUser, onCandLogout }
       backdropFilter: "blur(12px)", borderBottom: `1px solid ${t.border}`, padding: "10px 14px",
       display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
       <button onClick={() => onNavigate("home")} style={{ background: "none", display: "flex", alignItems: "center", gap: 10 }}>
-        <div style={{ width: 34, height: 34, borderRadius: 8, background: `linear-gradient(135deg,${t.gold},${t.goldDark})`,
-          display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>🌍</div>
-        <span className="serif hide-mobile" style={{ fontSize: 18, color: t.text }}>Gulf Opportunities</span>
+        <img src="/logo.png" alt="Royal Prince Agency" 
+          style={{ width: 34, height: 34, borderRadius: 8, objectFit: "cover" }} />
+        <span className="serif hide-mobile" style={{ fontSize: 18, color: t.text }}>Royal Prince Agency</span>
       </button>
 
       {/* Desktop nav */}
@@ -2755,6 +2755,7 @@ const AdminPanel = ({ onLogout }) => {
     { id: "candidates", label: "👥 Candidates" },
     { id: "placements", label: "💰 Placements" },
     { id: "bulkemail", label: "📧 Bulk Email" },
+    { id: "bulksms", label: "📱 Bulk SMS" },
     { id: "agents", label: "🤝 Agents" },
     { id: "medicals", label: "🏥 Medicals" },
   ];
@@ -2945,6 +2946,10 @@ const AdminPanel = ({ onLogout }) => {
         {/* Bulk Email Tab */}
         {tab === "bulkemail" && (
           <BulkEmailPanel candidates={candidates} jobs={jobs} onRefresh={refresh} />
+        )}
+
+        {tab === "bulksms" && (
+          <BulkSMSPanel candidates={candidates} jobs={jobs} />
         )}
 
         {/* Agents Tab */}
