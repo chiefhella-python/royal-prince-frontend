@@ -137,6 +137,7 @@ const makeStyles = (t) => `
   select option { background: ${t.card}; color: ${t.text}; }
   label { font-size: 12px; font-weight: 500; color: ${t.muted}; letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-bottom: 6px; }
   button { cursor: pointer; font-family: 'Outfit', sans-serif; border: none; outline: none; transition: all 0.2s; }
+  /* ── Mobile (up to 640px) ── */
   @media (max-width: 640px) {
     .hide-mobile { display: none !important; }
     .stack-mobile { flex-direction: column !important; }
@@ -147,6 +148,22 @@ const makeStyles = (t) => `
     .text-sm-mobile { font-size: 13px !important; }
     .no-margin-mobile { margin: 0 !important; }
     input, select, textarea { font-size: 16px !important; }
+    .card-mobile { padding: 14px !important; border-radius: 12px !important; }
+  }
+  /* ── Tablet (641px–1024px) ── */
+  @media (min-width: 641px) and (max-width: 1024px) {
+    .hide-tablet { display: none !important; }
+    .grid-1-tablet { grid-template-columns: 1fr !important; }
+    .grid-2-tablet { grid-template-columns: 1fr 1fr !important; }
+    .stack-tablet { flex-direction: column !important; }
+    .full-tablet { width: 100% !important; }
+  }
+  /* ── Desktop (above 1024px) ── */
+  @media (min-width: 1025px) { .hide-desktop { display: none !important; } }
+  /* ── Any non-desktop ── */
+  @media (max-width: 1024px) {
+    .hide-mobile { display: none !important; }
+    .sidebar-hidden { display: none !important; }
   }
   @media (min-width: 641px) { .hide-desktop { display: none !important; } }
 `;
@@ -177,7 +194,7 @@ const Btn = ({ children, variant = "primary", onClick, style, disabled, small, f
 const Card = ({ children, style, onClick }) => {
   const t = window._gulfTheme || darkTheme;
   return (
-    <div onClick={onClick} style={{ background: t.card, border: `1px solid ${t.border}`, borderRadius: 16, padding: 24, ...style }}>
+    <div onClick={onClick} style={{ background: t.card, border: `1px solid ${t.border}`, borderRadius: 16, padding: "clamp(14px,3vw,24px)", ...style }}>
       {children}
     </div>
   );
@@ -225,10 +242,10 @@ const Modal = ({ open, onClose, title, children }) => {
   if (!open) return null;
   return (
     <div style={{ position: "fixed", inset: 0, background: "#000000CC", zIndex: 1000,
-      display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
+      display: "flex", alignItems: "flex-end", justifyContent: "center", padding: "0" }}
       onClick={onClose}>
-      <div style={{ background: t.card, border: `1px solid ${t.border}`, borderRadius: 20, padding: "20px 16px",
-        maxWidth: 640, width: "100%", maxHeight: "90vh", overflowY: "auto", animation: "fadeUp 0.3s ease" }}
+      <div style={{ background: t.card, border: `1px solid ${t.border}`, borderRadius: "20px 20px 0 0", padding: "20px 16px",
+        maxWidth: 640, width: "100%", maxHeight: "92vh", overflowY: "auto", animation: "fadeUp 0.3s ease" }}
         onClick={e => e.stopPropagation()}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
           <h3 className="serif" style={{ fontSize: 22, color: t.gold }}>{title}</h3>
@@ -285,8 +302,8 @@ const Nav = ({ page, onNavigate, darkMode, setDarkMode, candUser, onCandLogout }
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <div style={{ position: "sticky", top: 0, zIndex: 200, background: t.bg + "EE",
-      backdropFilter: "blur(12px)", borderBottom: `1px solid ${t.border}`, padding: "10px 14px",
-      display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+      backdropFilter: "blur(12px)", borderBottom: `1px solid ${t.border}`, padding: "10px clamp(12px,3vw,24px)",
+      display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
       <button onClick={() => onNavigate("home")} style={{ background: "none", display: "flex", alignItems: "center", gap: 10 }}>
         <img src="/logo.png" alt="Royal Prince Agency"
           style={{ width: 34, height: 34, borderRadius: 8, objectFit: "cover" }}
@@ -428,13 +445,13 @@ const LandingPage = ({ onNavigate }) => {
   return (
     <div>
       {/* Hero */}
-      <div style={{ position: "relative", overflow: "hidden", padding: "70px 20px 50px", textAlign: "center",
+      <div style={{ position: "relative", overflow: "hidden", padding: "clamp(40px,8vw,70px) clamp(14px,4vw,20px) clamp(30px,5vw,50px)", textAlign: "center",
         background: `radial-gradient(ellipse 80% 60% at 50% 0%, ${t.accent}55 0%, transparent 70%), ${t.bg}` }}>
         <div style={{ position: "absolute", inset: 0, backgroundImage: `repeating-linear-gradient(0deg, transparent, transparent 60px, ${t.border} 60px, ${t.border} 61px)`, opacity: 0.2, pointerEvents: "none" }} />
         <div style={{ position: "relative", maxWidth: 700, margin: "0 auto" }} className="fadeUp">
           <div style={{ display: "inline-block", padding: "5px 18px", borderRadius: 30, border: `1px solid ${t.gold}44`,
             background: t.gold + "11", marginBottom: 18 }}>
-            <span style={{ fontSize: 12, color: t.gold, letterSpacing: "0.12em", fontWeight: 500 }}>🌟ROYAL PRINCE AGENCY LIMITED</span>
+            <span style={{ fontSize: 12, color: t.gold, letterSpacing: "0.12em", fontWeight: 500 }}>🌟 GULF OPPORTUNITIES RECRUITMENT AGENCY</span>
           </div>
           <h1 className="serif" style={{ fontSize: "clamp(32px,6vw,60px)", lineHeight: 1.1, marginBottom: 18, color: t.text }}>
             Your Gateway to the{" "}
@@ -452,7 +469,7 @@ const LandingPage = ({ onNavigate }) => {
 
       {/* Stats */}
       <div style={{ background: t.gold + "11", borderTop: `1px solid ${t.gold}22`, borderBottom: `1px solid ${t.gold}22`, padding: "14px 20px" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto", display: "flex", justifyContent: "space-around", flexWrap: "wrap", gap: 12 }}>
+        <div style={{ maxWidth: 900, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(80px, 1fr))", gap: 12 }}>
           {[["Active Jobs", jobs.length || "—"], ["Countries", countries.length || "6"], ["Placed", "500+"], ["Partners", "40+"]].map(([label, val]) => (
             <div key={label} style={{ textAlign: "center", minWidth: 60 }}>
               <div className="serif" style={{ fontSize: "clamp(18px,4vw,26px)", color: t.gold, fontWeight: 700 }}>{val}</div>
@@ -463,7 +480,7 @@ const LandingPage = ({ onNavigate }) => {
       </div>
 
       {/* Jobs */}
-      <div style={{ maxWidth: 900, margin: "0 auto", padding: "40px 20px" }}>
+      <div style={{ maxWidth: 900, margin: "0 auto", padding: "clamp(20px,4vw,40px) clamp(12px,3vw,20px)" }}>
         <h2 className="serif" style={{ fontSize: 30, marginBottom: 6, color: t.text }}>Available Positions</h2>
         <p style={{ color: t.muted, marginBottom: 24, fontSize: 14 }}>Click any job to apply</p>
         <div style={{ display: "flex", gap: 10, marginBottom: 24, flexWrap: "wrap" }}>
@@ -566,8 +583,8 @@ const JobCard = ({ job, onApply, delay = 0 }) => {
         borderColor: hover ? t.gold + "55" : t.border, cursor: "pointer" }}
         onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
         <div style={{ display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap" }}>
-          <CompanyLogo company={job.company} size={52} />
-          <div style={{ flex: 1, minWidth: 200 }}>
+          <CompanyLogo company={job.company} size={48} />
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
               <Badge color="gold">{job.country}</Badge>
               <Badge color={job.slots_remaining > 0 ? "green" : "red"}>
@@ -709,7 +726,7 @@ const ApplicationForm = ({ preselectedJob, onBack }) => {
       </div>
 
       {/* Action buttons */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 12 }} className="grid-1-mobile">
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10, marginBottom: 12 }}>
         <Btn variant="outline" onClick={() => {
           navigator.clipboard.writeText(refNum);
           alert("Reference number copied! ✓");
@@ -762,7 +779,7 @@ Track at: http://localhost:3000`;
   );
 
   return (
-    <div style={{ maxWidth: 680, margin: "0 auto", padding: "36px 20px" }}>
+    <div style={{ maxWidth: 680, margin: "0 auto", padding: "clamp(16px,4vw,36px) clamp(12px,3vw,20px)" }}>
       <button onClick={onBack} style={{ background: "none", color: t.muted, fontSize: 13, marginBottom: 20 }}>← Back to Jobs</button>
       {editMode && (
         <div style={{ padding: "10px 16px", borderRadius: 10, background: t.gold + "11",
@@ -1160,7 +1177,7 @@ const CandidateDashboard = ({ user, onLogout, onNavigate }) => {
   const currentIdx = statusOrder.indexOf(data.status);
 
   return (
-    <div style={{ maxWidth: 680, margin: "0 auto", padding: "36px 20px" }} className="fadeUp">
+    <div style={{ maxWidth: 680, margin: "0 auto", padding: "clamp(16px,4vw,36px) clamp(12px,3vw,20px)" }} className="fadeUp">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
         <div>
           <h2 className="serif" style={{ fontSize: 28, color: t.gold }}>My Dashboard</h2>
@@ -1341,7 +1358,7 @@ const EditApplicationForm = ({ candidate, onDone }) => {
           <Field label="Notes"><textarea rows={2} value={form.notes} onChange={e => set("notes", e.target.value)} placeholder="Any updates or additional info..." /></Field>
 
           <div style={{ fontSize: 12, color: t.gold, fontWeight: 600, margin: "8px 0 10px", letterSpacing: "0.08em" }}>📎 UPDATE DOCUMENTS (optional)</div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 14 }} className="grid-1-mobile">
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 8, marginBottom: 14 }}>
             {[["cv","📄 CV"],["photo","🖼️ Photo"],["passport_copy","🛂 Passport"]].map(([key, label]) => (
               <label key={key} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
                 padding: 10, borderRadius: 8, border: `1.5px dashed ${files[key] ? t.gold : t.border}`,
@@ -1689,7 +1706,7 @@ const PlacementTracker = ({ candidates, jobs }) => {
       <h2 className="serif" style={{ fontSize: 26, marginBottom: 20, color: t.text }}>💰 Placement Tracker</h2>
 
       {/* Summary cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", gap: 12, marginBottom: 28 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginBottom: 28 }}>
         {[
           { label: "Total Placed", val: placed.length, color: "#38BDF8", icon: "🎉" },
           { label: "Total Commission", val: `KES ${totalCommission.toLocaleString()}`, color: t.gold, icon: "💰" },
@@ -2190,7 +2207,7 @@ const AgentDashboard = ({ user, onLogout }) => {
         ))}
       </div>
 
-      <div style={{ maxWidth: 760, margin: "0 auto", padding: "28px 20px" }}>
+      <div style={{ maxWidth: 760, margin: "0 auto", padding: "clamp(16px,3vw,28px) clamp(12px,3vw,20px)" }}>
 
         {/* Submit Candidate */}
         {tab === "submit" && (
@@ -2225,7 +2242,7 @@ const AgentDashboard = ({ user, onLogout }) => {
               <Field label="Notes"><textarea rows={2} value={form.notes} onChange={e => set("notes", e.target.value)} placeholder="Any additional notes..." /></Field>
 
               <div style={{ fontSize: 12, color: t.gold, fontWeight: 600, margin: "8px 0 12px", letterSpacing: "0.08em" }}>📎 DOCUMENTS</div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 16 }} className="grid-1-mobile">
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10, marginBottom: 16 }}>
                 {[["cv","📄 CV / Resume"],["photo","🖼️ Photo"],["passport_copy","🛂 Passport Copy"]].map(([key, label]) => (
                   <label key={key} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
                     padding: 12, borderRadius: 10, border: `2px dashed ${files[key] ? t.gold : t.border}`,
@@ -2412,7 +2429,7 @@ const MedicalDashboard = ({ user, onLogout }) => {
         ))}
       </div>
 
-      <div style={{ maxWidth: 700, margin: "0 auto", padding: "28px 20px" }}>
+      <div style={{ maxWidth: 700, margin: "0 auto", padding: "clamp(16px,3vw,28px) clamp(12px,3vw,20px)" }}>
 
         {tab === "upload" && (
           <div className="fadeUp">
@@ -2940,7 +2957,7 @@ const AdminPanel = ({ onLogout }) => {
     <div style={{ display: "flex", minHeight: "100vh" }}>
       {/* Sidebar */}
       <div style={{ width: 200, background: t.card, borderRight: `1px solid ${t.border}`,
-        padding: 20, flexShrink: 0, display: "flex", flexDirection: "column" }} className="hide-mobile">
+        padding: 20, flexShrink: 0, display: "flex", flexDirection: "column" }} className="hide-mobile hide-tablet">
         <div className="serif" style={{ fontSize: 16, color: t.gold, marginBottom: 28 }}>Gulf Jobs Admin</div>
         {tabs.map(tb => (
           <button key={tb.id} onClick={() => setTab(tb.id)} style={{
@@ -2971,7 +2988,7 @@ const AdminPanel = ({ onLogout }) => {
       </div>
 
       {/* Content */}
-      <div style={{ flex: 1, padding: "28px 24px", overflowY: "auto", maxWidth: "100%", paddingBottom: 80 }}>
+      <div style={{ flex: 1, padding: "clamp(14px, 3vw, 28px) clamp(12px, 3vw, 24px)", overflowY: "auto", maxWidth: "100%", paddingBottom: 80 }}>
 
         {/* Dashboard */}
         {tab === "dashboard" && (
@@ -2979,7 +2996,7 @@ const AdminPanel = ({ onLogout }) => {
             <h2 className="serif" style={{ fontSize: 26, marginBottom: 20, color: t.text }}>Dashboard</h2>
             {loading ? <Spinner /> : (
               <>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))", gap: 12, marginBottom: 28 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(120px,1fr))", gap: 10, marginBottom: 28 }}>
                   {[
                     { label: "Total Jobs", val: jobs.length, color: t.gold },
                     { label: "Open Jobs", val: jobs.filter(j => j.status === "open").length, color: "#22C55E" },
