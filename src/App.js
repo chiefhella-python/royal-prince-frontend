@@ -434,7 +434,7 @@ const LandingPage = ({ onNavigate }) => {
         <div style={{ position: "relative", maxWidth: 700, margin: "0 auto" }} className="fadeUp">
           <div style={{ display: "inline-block", padding: "5px 18px", borderRadius: 30, border: `1px solid ${t.gold}44`,
             background: t.gold + "11", marginBottom: 18 }}>
-            <span style={{ fontSize: 12, color: t.gold, letterSpacing: "0.12em", fontWeight: 500 }}>🌟 GULF OPPORTUNITIES RECRUITMENT AGENCY</span>
+            <span style={{ fontSize: 12, color: t.gold, letterSpacing: "0.12em", fontWeight: 500 }}>🌟ROYAL PRINCE AGENCY LIMITED</span>
           </div>
           <h1 className="serif" style={{ fontSize: "clamp(32px,6vw,60px)", lineHeight: 1.1, marginBottom: 18, color: t.text }}>
             Your Gateway to the{" "}
