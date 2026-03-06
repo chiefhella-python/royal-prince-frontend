@@ -506,7 +506,7 @@ const LandingPage = ({ onNavigate }) => {
 
       {/* Footer */}
       <div style={{ borderTop: `1px solid ${t.border}`, padding: 20, textAlign: "center", color: t.muted, fontSize: 12 }}>
-        <p>© 2026   Roya Prince Agency Limited. All rights reserved.</p>
+        <p>© 2026 Gulf Opportunities Recruitment Agency. All rights reserved.</p>
         <p style={{ marginTop: 8 }}>
           <button onClick={() => onNavigate("admin")} style={{ background: "none", color: t.muted, fontSize: 11, textDecoration: "underline" }}>Admin Portal</button>
         </p>
@@ -2973,16 +2973,20 @@ const AdminPanel = ({ onLogout }) => {
       </div>
 
       {/* Mobile tab bar */}
-      <div style={{ display: "flex", position: "sticky", top: 0, left: 0, right: 0, background: t.card,
-        borderBottom: `1px solid ${t.border}`, zIndex: 100, overflowX: "auto", padding: "4px 8px", gap: 4 }}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", position: "sticky", top: 0,
+        background: t.card, borderBottom: `1px solid ${t.border}`, zIndex: 100, padding: "4px 6px", gap: 3 }}
         className="hide-desktop">
         {tabs.map(tb => (
           <button key={tb.id} onClick={() => setTab(tb.id)}
-            style={{ flexShrink: 0, background: tab === tb.id ? t.gold + "18" : "none",
-              color: tab === tb.id ? t.gold : t.muted, fontSize: 11, padding: "8px 10px",
+            style={{ background: tab === tb.id ? t.gold + "18" : "none",
+              color: tab === tb.id ? t.gold : t.muted,
+              fontSize: 10, padding: "8px 4px",
               borderRadius: 8, border: tab === tb.id ? `1px solid ${t.gold}44` : "1px solid transparent",
-              fontWeight: tab === tb.id ? 600 : 400, whiteSpace: "nowrap" }}>
-            {tb.label}
+              fontWeight: tab === tb.id ? 600 : 400,
+              display: "flex", flexDirection: "column", alignItems: "center", gap: 2,
+              lineHeight: 1.2, textAlign: "center" }}>
+            <span style={{ fontSize: 16 }}>{tb.label.split(" ")[0]}</span>
+            <span style={{ fontSize: 9 }}>{tb.label.split(" ").slice(1).join(" ")}</span>
           </button>
         ))}
       </div>
