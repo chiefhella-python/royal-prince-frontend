@@ -1904,7 +1904,7 @@ const AgentDashboard = ({ user, onLogout }) => {
   }, [submitted]);
 
   const submit = async () => {
-    if (!form.job_id || !form.full_name || !form.phone) { setError("Job, name and phone are required."); return; }
+    if (!form.job_id || !form.full_name) { setError("Job and name are required."); return; }
     setSubmitting(true); setError("");
     try {
       const fd = new FormData();
@@ -1991,7 +1991,7 @@ const AgentDashboard = ({ user, onLogout }) => {
               </Field>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }} className="grid-1-mobile">
                 <Field label="Full Name *"><input value={form.full_name} onChange={e => set("full_name", e.target.value)} placeholder="Candidate full name" /></Field>
-                <Field label="Phone *"><input value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="+254 7XX XXX XXX" /></Field>
+                <Field label="Phone"><input value={form.phone} onChange={e => set("phone", e.target.value)} placeholder="+254 7XX XXX XXX" /></Field>
                 <Field label="Email"><input type="email" value={form.email} onChange={e => set("email", e.target.value)} placeholder="candidate@email.com" /></Field>
                 <Field label="Nationality"><input value={form.nationality} onChange={e => set("nationality", e.target.value)} placeholder="e.g. Kenyan" /></Field>
                 <Field label="Passport Number"><input value={form.passport_number} onChange={e => set("passport_number", e.target.value)} placeholder="A12345678" /></Field>
@@ -2621,7 +2621,51 @@ const MedicalsPanel = () => {
   );
 };
 
-// ─── Admin Login ──────────────────────────────────────────────────────────────
+// ─── Admin Settings ───────────────────────────────────────────────────────────
+const AdminSettings = () => {
+  const t = window._gulfTheme || darkTheme;
+  const [form, setForm] = useState({ current_password: "", new_password: "", confirm: "" });
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+  const [saving, setSaving] = useState(false);
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const save = async () => {
+    setMsg(""); setErr("");
+    if (!form.current_password || !form.new_password) { setErr("All fields are required."); return; }
+    if (form.new_password !== form.confirm) { setErr("Passwords do not match."); return; }
+    if (form.new_password.length < 6) { setErr("New password must be at least 6 characters."); return; }
+    setSaving(true);
+    try {
+      await req("PUT", "/auth/password", { currentPassword: form.current_password, newPassword: form.new_password });
+      setMsg("Password changed successfully!");
+      setForm({ current_password: "", new_password: "", confirm: "" });
+    } catch (e) { setErr(e.message); }
+    setSaving(false);
+  };
+
+  return (
+    <div style={{ maxWidth: 480 }}>
+      <h2 className="serif" style={{ fontSize: 26, marginBottom: 6, color: t.text }}>⚙️ Settings</h2>
+      <p style={{ color: t.muted, fontSize: 13, marginBottom: 24 }}>Manage your admin account.</p>
+      <Card>
+        <div style={{ fontSize: 13, color: t.gold, fontWeight: 600, marginBottom: 16, letterSpacing: "0.08em" }}>CHANGE PASSWORD</div>
+        <Field label="Current Password">
+          <input type="password" value={form.current_password} onChange={e => set("current_password", e.target.value)} placeholder="••••••••" />
+        </Field>
+        <Field label="New Password">
+          <input type="password" value={form.new_password} onChange={e => set("new_password", e.target.value)} placeholder="Min 6 characters" />
+        </Field>
+        <Field label="Confirm New Password">
+          <input type="password" value={form.confirm} onChange={e => set("confirm", e.target.value)} placeholder="Repeat new password" />
+        </Field>
+        {err && <div style={{ color: "#EF4444", fontSize: 13, marginBottom: 12 }}>{err}</div>}
+        {msg && <div style={{ color: "#22C55E", fontSize: 13, marginBottom: 12 }}>{msg}</div>}
+        <Btn onClick={save} disabled={saving}>{saving ? "Saving..." : "Change Password"}</Btn>
+      </Card>
+    </div>
+  );
+};
 const AdminLogin = ({ onLogin }) => {
   const t = window._gulfTheme || darkTheme;
   const [email, setEmail] = useState("");
@@ -2706,6 +2750,7 @@ const AdminPanel = ({ onLogout }) => {
     { id: "bulkemail", label: "📧 Bulk Email" },
     { id: "agents", label: "🤝 Agents" },
     { id: "medicals", label: "🏥 Medicals" },
+    { id: "settings", label: "⚙️ Settings" },
   ];
 
   return (
@@ -2897,6 +2942,9 @@ const AdminPanel = ({ onLogout }) => {
 
         {/* Medicals Tab */}
         {tab === "medicals" && <MedicalsPanel />}
+
+        {/* Settings Tab */}
+        {tab === "settings" && <AdminSettings />}
 
       </div>
 
