@@ -85,6 +85,7 @@ const api = {
   getDocumentUrl: (id, type, download = false) => `${BASE_URL}/candidates/${id}/documents/${type}?token=${getToken() || ''}${download ? '&download=1' : ''}`,
   setInterview: (id, data) => req("PATCH", `/candidates/${id}/interview`, data),
   bulkEmail: (data) => req("POST", "/candidates/bulk-email", data),
+  bulkSms: (data) => req("POST", "/candidates/bulk-sms", data),
   updateDocs: (id, formData) => req("PUT", `/candidates/${id}/documents`, formData, true),
   getPlacementStats: () => req("GET", "/candidates/stats/placements"),
   // Agents (admin)
@@ -1901,6 +1902,7 @@ const BulkSMSPanel = ({ candidates, jobs }) => {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [selected, setSelected] = useState([]);
+  const [smsResult, setSmsResult] = useState(null);
 
   const filtered = candidates.filter(c =>
     (filterStatus === "all" || c.status === filterStatus) &&
@@ -1922,11 +1924,22 @@ const BulkSMSPanel = ({ candidates, jobs }) => {
     { label: "Status Update", body: "Hello [NAME], your application at Royal Prince Agency has been updated. Please log in to check your status. Ref: [REF]" },
   ];
 
+  const sendSMS = async () => {
+    if (!message.trim()) { alert("Please write a message first."); return; }
+    if (selectedCandidates.length === 0) { alert("No candidates selected."); return; }
+    setSending(true); setSmsResult(null);
+    try {
+      const res = await api.bulkSms({ ids: selected, message });
+      setSmsResult(res);
+      setSent(true);
+      setTimeout(() => setSent(false), 6000);
+    } catch(e) { alert(e.message); }
+    setSending(false);
+  };
+
   const sendViaWhatsApp = () => {
     if (!message.trim()) { alert("Please write a message first."); return; }
     if (selectedCandidates.length === 0) { alert("No candidates selected."); return; }
-    setSending(true);
-    // Open WhatsApp for each candidate one by one
     selectedCandidates.forEach((c, i) => {
       const personalised = message
         .replace(/\[NAME\]/g, c.full_name?.split(" ")[0] || c.full_name)
@@ -1936,7 +1949,6 @@ const BulkSMSPanel = ({ candidates, jobs }) => {
         window.open(`https://wa.me/${c.phone?.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(personalised)}`, "_blank");
       }, i * 500);
     });
-    setSending(false);
     setSent(true);
     setTimeout(() => setSent(false), 4000);
   };
@@ -2013,18 +2025,35 @@ const BulkSMSPanel = ({ candidates, jobs }) => {
               <span>💡 [NAME], [REF], [JOB] will be personalised per candidate</span>
               <span>{charCount} chars · {smsCount} SMS</span>
             </div>
-            {sent && (
+            {sent && smsResult && (
+              <div style={{ padding: "10px 14px", borderRadius: 8, background: "#1A7A4A22",
+                border: "1px solid #4AE49A44", color: "#22C55E", fontSize: 13, marginBottom: 12 }}>
+                ✅ {smsResult.message}
+                {!smsResult.configured && (
+                  <div style={{ marginTop: 6, fontSize: 11, color: "#F59E0B" }}>
+                    ⚠️ To enable real SMS: add ADVANTA_API_KEY and ADVANTA_PARTNER_ID to Railway variables.
+                  </div>
+                )}
+              </div>
+            )}
+            {sent && !smsResult && (
               <div style={{ padding: "10px 14px", borderRadius: 8, background: "#1A7A4A22",
                 border: "1px solid #4AE49A44", color: "#22C55E", fontSize: 13, marginBottom: 12, textAlign: "center" }}>
                 ✅ WhatsApp opened for {selectedCandidates.length} candidate(s)!
               </div>
             )}
-            <Btn full variant="whatsapp" onClick={sendViaWhatsApp} disabled={sending || selectedCandidates.length === 0}>
-              {sending ? "Opening WhatsApp..." : `💬 Send WhatsApp to ${selectedCandidates.length} Candidate(s)`}
-            </Btn>
-            <div style={{ marginTop: 10, padding: "10px 12px", borderRadius: 8, background: t.gold + "11",
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
+              <Btn full onClick={sendSMS} disabled={sending || selectedCandidates.length === 0}>
+                {sending ? "Sending..." : `📱 Send SMS (${selectedCandidates.length})`}
+              </Btn>
+              <Btn full variant="whatsapp" onClick={sendViaWhatsApp} disabled={selectedCandidates.length === 0}>
+                💬 WhatsApp ({selectedCandidates.length})
+              </Btn>
+            </div>
+            <div style={{ padding: "10px 12px", borderRadius: 8, background: t.gold + "11",
               border: `1px solid ${t.gold}22`, fontSize: 11, color: t.muted, lineHeight: 1.7 }}>
-              ℹ️ This opens WhatsApp for each candidate individually. Make sure pop-ups are allowed in your browser.
+              📱 <strong style={{ color: t.gold }}>Send SMS</strong> — sends real SMS via Advanta Africa (configure in Railway)<br/>
+              💬 <strong style={{ color: "#25D366" }}>WhatsApp</strong> — opens WhatsApp for each candidate (allow pop-ups)
             </div>
           </Card>
         </div>
