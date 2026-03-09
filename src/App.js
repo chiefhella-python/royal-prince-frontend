@@ -1800,7 +1800,9 @@ const BulkEmailPanel = ({ candidates, jobs, onRefresh }) => {
     (filterJob === "all" || c.job_id === filterJob)
   );
 
-  useEffect(() => { setSelected(filtered.map(c => c.id)); }, [filterStatus, filterJob, candidates.length]);
+useEffect(() => {
+  setSelected(filtered.map(c => c.id));
+}, [filterStatus, filterJob, candidates.length, filtered]);
 
   const toggleSelect = (id) => setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
   const toggleAll = () => setSelected(selected.length === filtered.length ? [] : filtered.map(c => c.id));
@@ -1927,7 +1929,9 @@ const BulkSMSPanel = ({ candidates, jobs }) => {
     c.phone
   );
 
-  useEffect(() => { setSelected(filtered.map(c => c.id)); }, [filterStatus, filterJob, candidates.length]);
+ useEffect(() => {
+  setSelected(filtered.map(c => c.id));
+}, [filterStatus, filterJob, candidates.length, filtered]);
 
   const toggleSelect = (id) => setSelected(s => s.includes(id) ? s.filter(x => x !== id) : [...s, id]);
   const toggleAll = () => setSelected(selected.length === filtered.length ? [] : filtered.map(c => c.id));
@@ -2688,7 +2692,9 @@ const MedicalsPanel = () => {
       setAccounts(ar.data || []);
     }).catch(console.error).finally(() => setLoading(false));
   };
-  useEffect(() => { load(); }, [search, resultFilter]);
+  useEffect(() => {
+  load();
+}, [search, resultFilter, load]);
 
   const createAccount = async () => {
     if (!accForm.name || !accForm.email || !accForm.password) { setAccError("All fields required."); return; }
