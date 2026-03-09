@@ -2682,19 +2682,19 @@ const MedicalsPanel = () => {
   const [resetId, setResetId] = useState(null);
   const [resetPw, setResetPw] = useState("");
 
-  const load = () => {
-    setLoading(true);
-    Promise.all([
-      api.getMedicals({ search, result: resultFilter }),
-      api.getMedicalAccounts(),
-    ]).then(([mr, ar]) => {
-      setRecords(mr.data || []);
-      setAccounts(ar.data || []);
-    }).catch(console.error).finally(() => setLoading(false));
-  };
-  useEffect(() => {
-  load();
-}, [search, resultFilter, load]);
+  const load = useCallback(() => {
+  setLoading(true);
+  Promise.all([
+    api.getMedicals({ search, result: resultFilter }),
+    api.getMedicalAccounts(),
+  ])
+  .then(([mr, ar]) => {
+    setRecords(mr.data || []);
+    setAccounts(ar.data || []);
+  })
+  .catch(console.error)
+  .finally(() => setLoading(false));
+}, [search, resultFilter]);
 
   const createAccount = async () => {
     if (!accForm.name || !accForm.email || !accForm.password) { setAccError("All fields required."); return; }
